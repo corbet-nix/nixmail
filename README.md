@@ -458,7 +458,7 @@ Flake inputs other than nixpkgs:
 
 | Input | Used for |
 |---|---|
-| `nixhost` (nixhost-corbet-ch) | `lib.probeFact` and `lib.collectProbes`, passed closed over to the Stalwart module so it can read `nixiam.posix.identities`/`.allGroups` defensively. |
+| `nixhost` (nixhost) | `lib.probeFact` and `lib.collectProbes`, passed closed over to the Stalwart module so it can read `nixiam.posix.identities`/`.allGroups` defensively. |
 | `cmlr` | The two bridge programs re-exported as packages and deployed by the bridge modules. |
 | `cmlf`, `cmlk`, `cmlm` | Mail filter, keys and metrics tools, re-exported as packages. (`cmlp`, `cmlu`, `calp`, `cmlq` and `cmlw` are not inputs: their released files are named in `releases.nix`.) |
 | `nixpkgs-stalwart-cli` | A separate nixpkgs revision used only for `packages.<system>.stalwart-cli`. |

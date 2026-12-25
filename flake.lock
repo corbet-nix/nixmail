@@ -157,11 +157,11 @@
         "rev": "d839657fae38e56395ae983494adf69d2762102d",
         "revCount": 35,
         "type": "git",
-        "url": "https://git.corbet.ch/corbet-nix/nixhost-corbet-ch.git"
+        "url": "https://git.corbet.ch/corbet-nix/nixhost.git"
       },
       "original": {
         "type": "git",
-        "url": "https://git.corbet.ch/corbet-nix/nixhost-corbet-ch.git"
+        "url": "https://git.corbet.ch/corbet-nix/nixhost.git"
       }
     },
     "nixpkgs": {
