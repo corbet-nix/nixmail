@@ -1706,7 +1706,9 @@ in
         # Read the password rather than sourcing it: the file is a plain
         # secret, and its value may legitimately contain shell metacharacters.
         pw=$(cat ${lib.escapeShellArg cfg.recoveryAdmin.passwordFile})
-        cli="${cfg.cliPackage}/bin/stalwart-cli --url http://127.0.0.1:8080 --user ${lib.escapeShellArg cfg.recoveryAdmin.username} --password $pw"
+        # The CLI takes the password from the environment: an argument is readable by every user of the machine in /proc.
+        export STALWART_PASSWORD="$pw"
+        cli="${cfg.cliPackage}/bin/stalwart-cli --url http://127.0.0.1:8080 --user ${lib.escapeShellArg cfg.recoveryAdmin.username}"
 
         # WHAT THE CLI ACTUALLY PRINTS. Measured against a live server
         # (stalwart-cli 1.0.12), not assumed -- `--json` is NDJSON, one JSON
@@ -1865,12 +1867,13 @@ in
           exit 0
         fi
         pw=$(cat ${lib.escapeShellArg cfg.recoveryAdmin.passwordFile})
+        export STALWART_PASSWORD="$pw" # not an argument: /proc shows those to every user
 
         # READINESS. See cliPackage's own option description for the exact
         # CLI-flag footgun that can make this loop silently never succeed.
         ok=0
         for i in $(seq 1 ${toString (cfg.bootstrap.readinessTimeout / 2)}); do
-          if ${cfg.cliPackage}/bin/stalwart-cli --url http://127.0.0.1:8080 --user ${lib.escapeShellArg cfg.recoveryAdmin.username} --password "$pw" query Domain >/dev/null 2>&1; then
+          if ${cfg.cliPackage}/bin/stalwart-cli --url http://127.0.0.1:8080 --user ${lib.escapeShellArg cfg.recoveryAdmin.username} query Domain >/dev/null 2>&1; then
             ok=1
             break
           fi
@@ -1895,7 +1898,7 @@ in
         # single boot.
         pattern=${lib.escapeShellArg domainGuardPattern}
         if [ -n "$pattern" ]; then
-          ndom=$(${cfg.cliPackage}/bin/stalwart-cli --url http://127.0.0.1:8080 --user ${lib.escapeShellArg cfg.recoveryAdmin.username} --password "$pw" query Domain 2>/dev/null | grep -cE "$pattern" || true)
+          ndom=$(${cfg.cliPackage}/bin/stalwart-cli --url http://127.0.0.1:8080 --user ${lib.escapeShellArg cfg.recoveryAdmin.username} query Domain 2>/dev/null | grep -cE "$pattern" || true)
         else
           ndom=0
         fi
@@ -1905,7 +1908,7 @@ in
           exit 0
         fi
 
-        if ${cfg.cliPackage}/bin/stalwart-cli --url http://127.0.0.1:8080 --user ${lib.escapeShellArg cfg.recoveryAdmin.username} --password "$pw" apply --file ${applyPlan} ${optionalString cfg.bootstrap.continueOnError "--continue-on-error"}; then
+        if ${cfg.cliPackage}/bin/stalwart-cli --url http://127.0.0.1:8080 --user ${lib.escapeShellArg cfg.recoveryAdmin.username} apply --file ${applyPlan} ${optionalString cfg.bootstrap.continueOnError "--continue-on-error"}; then
           echo "${planHash}" > "$marker"
           echo "stalwart-config: applied plan ${planHash}"
         else
@@ -1964,13 +1967,14 @@ in
           exit 0
         fi
         pw=$(cat ${lib.escapeShellArg cfg.recoveryAdmin.passwordFile})
+        export STALWART_PASSWORD="$pw" # not an argument: /proc shows those to every user
 
         # Same readiness poll as stalwart-config: the management API comes up
         # after the server socket does, and a settings apply against a
         # not-yet-authenticating API would otherwise fail once per boot.
         ok=0
         for i in $(seq 1 ${toString (cfg.bootstrap.readinessTimeout / 2)}); do
-          if ${cfg.cliPackage}/bin/stalwart-cli --url http://127.0.0.1:8080 --user ${lib.escapeShellArg cfg.recoveryAdmin.username} --password "$pw" query Domain >/dev/null 2>&1; then
+          if ${cfg.cliPackage}/bin/stalwart-cli --url http://127.0.0.1:8080 --user ${lib.escapeShellArg cfg.recoveryAdmin.username} query Domain >/dev/null 2>&1; then
             ok=1
             break
           fi
@@ -1994,7 +1998,7 @@ in
         # No --continue-on-error either: every op in this plan is a value the
         # consumer explicitly asked for, so a partial apply must leave the
         # marker unwritten and retry, not be recorded as done.
-        if ${cfg.cliPackage}/bin/stalwart-cli --url http://127.0.0.1:8080 --user ${lib.escapeShellArg cfg.recoveryAdmin.username} --password "$pw" apply --file ${settingsPlan}; then
+        if ${cfg.cliPackage}/bin/stalwart-cli --url http://127.0.0.1:8080 --user ${lib.escapeShellArg cfg.recoveryAdmin.username} apply --file ${settingsPlan}; then
           echo "${settingsHash}" > "$marker"
           echo "stalwart-settings: applied plan ${settingsHash}"
 ${optionalString cfg.limits.restartServerAfterApply ''

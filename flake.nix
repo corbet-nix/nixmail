@@ -346,6 +346,23 @@ ${self.packages.${system}.stalwart-cli.drvPath}
             pkgs.writeText "nixmail-host-drvpath"
               (builtins.unsafeDiscardStringContext host.config.system.build.toplevel.drvPath);
 
+          # The admin password reaches stalwart-cli through the environment, never as an argument (/proc shows those to every user).
+          stalwart-password-not-argument =
+            let
+              units = (lib.nixosSystem {
+                inherit system;
+                modules = lib.attrValues self.nixosModules
+                  ++ [ ./examples/host/configuration.nix { nixmail.stalwart.queueMonitor.enable = true; nixmail.stalwart.limits.smtpMaxMessageSize = 26214400; } ];
+              }).config.systemd.services;
+              clean = name:
+                lib.hasInfix "stalwart-cli" units.${name}.script
+                && lib.hasInfix "export STALWART_PASSWORD=" units.${name}.script
+                && !(lib.hasInfix "--password" units.${name}.script);
+            in
+            if lib.all clean [ "stalwart-queue-monitor" "stalwart-config" "stalwart-settings" ]
+            then pkgs.runCommand "nixmail-stalwart-password-not-argument" { } "touch $out"
+            else throw "nixmail: a stalwart-cli unit passes the admin password as an argument (or one of the three units is gone)";
+
           # ---------------------------------------------------------------
           # Bulwark's memory cap, asserted on the RENDERED systemd units and
           # the RENDERED podman command line — never on the option value.
