@@ -97,9 +97,9 @@
       lib = import ./lib/images.nix { inherit self; };
 
       packages = forAllSystems (system: lib.optionalAttrs (system == "x86_64-linux")
-        ((import ./pkgs/plan-tools.nix { pkgs = import nixpkgs { inherit system; }; }) // {
-          cmlq = import ./pkgs/cmlq.nix { pkgs = import nixpkgs { inherit system; }; };
-          cmlw = import ./pkgs/cmlw.nix { pkgs = import nixpkgs { inherit system; }; };
+        ((import ./pkgs/plan-tools.nix { pkgs = nixpkgs.legacyPackages.${system}; }) // {
+          cmlq = import ./pkgs/cmlq.nix { pkgs = nixpkgs.legacyPackages.${system}; };
+          cmlw = import ./pkgs/cmlw.nix { pkgs = nixpkgs.legacyPackages.${system}; };
         }) // {
         cmlf = cmlf.packages.${system}.cmlf;
         cmlk = cmlk.packages.${system}.cmlk;
@@ -116,7 +116,7 @@
       # ---------------------------------------------------------------
       checks = forAllSystems (system:
         let
-          pkgs = import nixpkgs { inherit system; };
+          pkgs = nixpkgs.legacyPackages.${system};
         in
         {
           # The image builders evaluate on both systems. On aarch64-linux
@@ -470,6 +470,6 @@ ${self.packages.${system}.stalwart-cli.drvPath}
               '';
         });
 
-      formatter = forAllSystems (system: (import nixpkgs { inherit system; }).nixpkgs-fmt);
+      formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixpkgs-fmt);
     };
 }
