@@ -504,4 +504,4 @@ manual-only.
 
 ## License
 
-MIT.
+`MIT OR Apache-2.0`. See `LICENSE-MIT` and `LICENSE-APACHE`.
