@@ -19,10 +19,10 @@
     };
   };
   cmlu = {
-    version = "0.3.1";
+    version = "0.4.0";
     hash = {
-      bin = "sha256-WhdMqz4Zb4+SFOxjqvHgFmBnIMC3octVrUVEhtuJBeo=";
-      tools = "sha256-Dg9fvP/Lkf1OPj9ukZQpoe7H3slBHtCwiv1rK7QklkI=";
+      bin = "sha256-sVZT66oVAYco4J+cFL1upoisWsMTa6qKyDZd5idZ8sE=";
+      tools = "sha256-/FL07iVC1p132t03cT6oGav1Jol55m7SX0EhWyJEQvE=";
     };
   };
   # The spool watchdog (cmlq): the version and the hash of the release's SHA256SUMS line, as SRI.
