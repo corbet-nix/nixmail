@@ -12,10 +12,10 @@
   };
   # The calendar plan tool (corbet-cal/calp), with the same two files as cmlp: the static executable and the archive of its job scripts (calp-drift, calp-apply).
   calp = {
-    version = "0.2.0";
+    version = "0.3.0";
     hash = {
-      bin = "sha256-aJUYj1pdPVfKbm0bxcCZmioNoBHYdTMVmRkFYJpaCFg=";
-      tools = "sha256-nNG+3ZVCtR4wrJbDpa14/P5qmwuW0NWLYngcvIYjMAY=";
+      bin = "sha256-8Q+46ZtDsWAkeE5Tgshyf4KSQRjWMEboWUWFk1bz7HI=";
+      tools = "sha256-GY2Btmbyep7FhHVCYkDY/eB8VNrA1Q7uY1pcGzvy1S8=";
     };
   };
   cmlu = {
